@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>WMS Locator</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+  <!-- HEADER -->
+  <header class="header">
+    <div class="header-inner">
+      <div class="header-brand">
+        <div class="brand-icon">
+          <svg viewBox="0 0 32 32" fill="none">
+            <rect width="32" height="32" rx="8" fill="url(#hg)"/>
+            <path d="M7 22V12l9-5 9 5v10l-9 5-9-5z" stroke="white" stroke-width="1.5" fill="none"/>
+            <path d="M16 7v15M7 12l9 5 9-5" stroke="white" stroke-width="1.5"/>
+            <defs><linearGradient id="hg" x1="0" y1="0" x2="32" y2="32"><stop stop-color="#3B82F6"/><stop offset="1" stop-color="#1D4ED8"/></linearGradient></defs>
+          </svg>
+        </div>
+        <div class="brand-text">
+          <span class="brand-name">WMS Locator</span>
+          <span class="brand-sub">Warehouse Management</span>
+        </div>
+      </div>
+      <div class="db-badge">
+        <span class="db-dot"></span>
+        <span id="totalCount">—</span> Items
+      </div>
+    </div>
+  </header>
+
+  <!-- MAIN -->
+  <main class="main">
+
+    <!-- SINGLE SMART INPUT PANEL -->
+    <section class="panel">
+      <div class="panel-body">
+
+        <!-- Scan animation & label -->
+        <div class="scan-visual">
+          <div class="scan-anim-wrap">
+            <svg class="scan-corners" viewBox="0 0 80 80" fill="none">
+              <path d="M4 20V4h16"  stroke="#3B82F6" stroke-width="3" stroke-linecap="round"/>
+              <path d="M60 4h16v16" stroke="#3B82F6" stroke-width="3" stroke-linecap="round"/>
+              <path d="M4 60v16h16" stroke="#3B82F6" stroke-width="3" stroke-linecap="round"/>
+              <path d="M76 60v16H60" stroke="#3B82F6" stroke-width="3" stroke-linecap="round"/>
+            </svg>
+            <div class="scan-beam"></div>
+          </div>
+          <div class="scan-labels">
+            <span class="scan-title">Ready to Scan</span>
+            <span class="scan-hint-txt">Point your scanner at a barcode or QR code,<br>or type below to search</span>
+          </div>
+        </div>
+
+        <!-- ONE smart input -->
+        <div class="smart-input-wrap">
+          <div class="smart-input-row" id="smartInputRow">
+            <span class="smart-icon" id="smartIcon">
+              <!-- barcode icon (default) -->
+              <svg id="iconBarcode" viewBox="0 0 20 20" fill="none">
+                <rect x="2" y="4" width="2.5" height="12" fill="currentColor" opacity=".7" rx=".3"/>
+                <rect x="5.5" y="4" width="1.5" height="12" fill="currentColor" rx=".3"/>
+                <rect x="8"   y="4" width="2"   height="12" fill="currentColor" opacity=".7" rx=".3"/>
+                <rect x="11.5" y="4" width="1"  height="12" fill="currentColor" rx=".3"/>
+                <rect x="14"  y="4" width="2"   height="12" fill="currentColor" opacity=".7" rx=".3"/>
+                <rect x="17.5" y="4" width="0.5" height="12" fill="currentColor" rx=".3"/>
+              </svg>
+              <!-- search icon (shown when typing manually) -->
+              <svg id="iconSearch" class="hidden" viewBox="0 0 20 20" fill="none">
+                <circle cx="8.5" cy="8.5" r="5.5" stroke="currentColor" stroke-width="1.6"/>
+                <path d="M15 15l-3-3" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>
+              </svg>
+            </span>
+            <input
+              id="mainInput"
+              type="text"
+              autocomplete="off"
+              autocorrect="off"
+              autocapitalize="off"
+              spellcheck="false"
+              placeholder="Scan barcode / QR  or  type to search…"
+              oninput="onMainInput(event)"
+              onkeydown="onMainKey(event)"
+            />
+            <button class="smart-clear" id="mainClear" onclick="clearMain()" aria-label="Clear">
+              <svg viewBox="0 0 14 14" fill="none"><path d="M2 2l10 10M12 2L2 12" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+            </button>
+          </div>
+          <!-- mode pill -->
+          <div class="mode-pill" id="modePill">
+            <span id="modeText">Scan mode</span>
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- SCAN ERROR -->
+    <div id="scanErrorWrap" class="scan-error-wrap hidden">
+      <div class="scan-error-card">
+        <svg viewBox="0 0 20 20" fill="none"><circle cx="10" cy="10" r="8" stroke="#EF4444" stroke-width="1.5"/><path d="M10 6v5M10 13.5v.5" stroke="#EF4444" stroke-width="1.8" stroke-linecap="round"/></svg>
+        <span id="scanErrorMsg">Item not found</span>
+        <button onclick="clearScanError()"><svg viewBox="0 0 14 14" fill="none"><path d="M2 2l10 10M12 2L2 12" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></button>
+      </div>
+    </div>
+
+    <!-- LAST SCAN RESULT -->
+    <div id="scanResultWrap" class="hidden">
+      <div class="section-label-row">
+        <span class="section-label">
+          <svg viewBox="0 0 16 16" fill="none"><path d="M2 8l4 4 8-8" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          Last Scanned
+        </span>
+        <button class="btn-ghost-sm" onclick="clearScanResult()">Dismiss</button>
+      </div>
+      <div class="result-card" id="scanResultCard">
+        <div class="rc-name"   id="srcName"></div>
+        <div class="rc-matnum" id="srcMatNum"></div>
+        <div class="rc-divider"></div>
+        <div class="rc-grid">
+          <div class="rc-cell zone-cell">
+            <div class="rc-icon"><svg viewBox="0 0 20 20" fill="none"><path d="M10 2C7.24 2 5 4.24 5 7c0 4.38 5 11 5 11s5-6.62 5-11c0-2.76-2.24-5-5-5z" stroke="currentColor" stroke-width="1.4"/><circle cx="10" cy="7" r="2" stroke="currentColor" stroke-width="1.4"/></svg></div>
+            <div class="rc-info"><span class="rc-lbl">Zone</span><span class="rc-val zone-val" id="srcZone"></span></div>
+          </div>
+          <div class="rc-cell bin-cell">
+            <div class="rc-icon"><svg viewBox="0 0 20 20" fill="none"><rect x="3" y="9" width="14" height="9" rx="1.2" stroke="currentColor" stroke-width="1.4"/><path d="M7 9V6a3 3 0 016 0v3" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg></div>
+            <div class="rc-info"><span class="rc-lbl">Bin</span><span class="rc-val bin-val" id="srcBin"></span></div>
+          </div>
+          <div class="rc-cell wh-cell">
+            <div class="rc-icon"><svg viewBox="0 0 20 20" fill="none"><path d="M2 18V8l8-5 8 5v10H2z" stroke="currentColor" stroke-width="1.4"/><path d="M7 18v-5h6v5" stroke="currentColor" stroke-width="1.4"/></svg></div>
+            <div class="rc-info"><span class="rc-lbl">Warehouse</span><span class="rc-val" id="srcWh"></span></div>
+          </div>
+          <div class="rc-cell bc-cell">
+            <div class="rc-icon"><svg viewBox="0 0 20 20" fill="none"><rect x="2" y="4" width="2.5" height="12" fill="currentColor" opacity=".7" rx=".3"/><rect x="5.5" y="4" width="1.5" height="12" fill="currentColor" rx=".3"/><rect x="8" y="4" width="2" height="12" fill="currentColor" opacity=".7" rx=".3"/><rect x="11.5" y="4" width="1" height="12" fill="currentColor" rx=".3"/><rect x="14" y="4" width="2" height="12" fill="currentColor" opacity=".7" rx=".3"/><rect x="17.5" y="4" width="0.5" height="12" fill="currentColor" rx=".3"/></svg></div>
+            <div class="rc-info"><span class="rc-lbl">Barcode</span><span class="rc-val mono" id="srcBarcode"></span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- SEARCH RESULTS -->
+    <div id="searchSection" class="hidden">
+      <div class="section-label-row">
+        <span class="section-label">
+          <svg viewBox="0 0 16 16" fill="none"><circle cx="7" cy="7" r="5" stroke="currentColor" stroke-width="1.5"/><path d="M13 13l-2.5-2.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+          <span id="searchCountLabel">Results</span>
+        </span>
+        <button class="btn-ghost-sm" onclick="clearMain()">Clear</button>
+      </div>
+      <div id="searchList" class="search-list"></div>
+      <div id="searchMore" class="more-row hidden">
+        <button class="btn-more" onclick="showMore()">Show More</button>
+      </div>
+    </div>
+
+    <!-- DETAIL VIEW -->
+    <div id="detailWrap" class="hidden">
+      <div class="section-label-row">
+        <button class="btn-ghost-sm back-btn" onclick="closeDetail()">
+          <svg viewBox="0 0 16 16" fill="none"><path d="M10 3L5 8l5 5" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          Back to results
+        </button>
+      </div>
+      <div class="result-card">
+        <div class="rc-name"   id="detName"></div>
+        <div class="rc-matnum" id="detMatNum"></div>
+        <div class="rc-divider"></div>
+        <div class="rc-grid">
+          <div class="rc-cell zone-cell">
+            <div class="rc-icon"><svg viewBox="0 0 20 20" fill="none"><path d="M10 2C7.24 2 5 4.24 5 7c0 4.38 5 11 5 11s5-6.62 5-11c0-2.76-2.24-5-5-5z" stroke="currentColor" stroke-width="1.4"/><circle cx="10" cy="7" r="2" stroke="currentColor" stroke-width="1.4"/></svg></div>
+            <div class="rc-info"><span class="rc-lbl">Zone</span><span class="rc-val zone-val" id="detZone"></span></div>
+          </div>
+          <div class="rc-cell bin-cell">
+            <div class="rc-icon"><svg viewBox="0 0 20 20" fill="none"><rect x="3" y="9" width="14" height="9" rx="1.2" stroke="currentColor" stroke-width="1.4"/><path d="M7 9V6a3 3 0 016 0v3" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg></div>
+            <div class="rc-info"><span class="rc-lbl">Bin</span><span class="rc-val bin-val" id="detBin"></span></div>
+          </div>
+          <div class="rc-cell wh-cell">
+            <div class="rc-icon"><svg viewBox="0 0 20 20" fill="none"><path d="M2 18V8l8-5 8 5v10H2z" stroke="currentColor" stroke-width="1.4"/><path d="M7 18v-5h6v5" stroke="currentColor" stroke-width="1.4"/></svg></div>
+            <div class="rc-info"><span class="rc-lbl">Warehouse</span><span class="rc-val" id="detWh"></span></div>
+          </div>
+          <div class="rc-cell bc-cell">
+            <div class="rc-icon"><svg viewBox="0 0 20 20" fill="none"><rect x="2" y="4" width="2.5" height="12" fill="currentColor" opacity=".7" rx=".3"/><rect x="5.5" y="4" width="1.5" height="12" fill="currentColor" rx=".3"/><rect x="8" y="4" width="2" height="12" fill="currentColor" opacity=".7" rx=".3"/><rect x="11.5" y="4" width="1" height="12" fill="currentColor" rx=".3"/><rect x="14" y="4" width="2" height="12" fill="currentColor" opacity=".7" rx=".3"/><rect x="17.5" y="4" width="0.5" height="12" fill="currentColor" rx=".3"/></svg></div>
+            <div class="rc-info"><span class="rc-lbl">Barcode</span><span class="rc-val mono" id="detBarcode"></span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </main>
+
+  <footer class="footer">WMS Locator &copy; <span id="yr"></span></footer>
+
+  <script src="data.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
